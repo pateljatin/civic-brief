@@ -1,12 +1,12 @@
 # Civic Brief Roadmap
 
-Public roadmap for the Civic Brief project. For detailed feature specifications, see [spec-kit.md](./spec-kit.md).
+Public roadmap for the Civic Brief project.
 
 ---
 
 ## Phase 1: Demo (April 2026) -- Complete
 
-The working demo for the Mozilla Foundation Democracy x AI Incubator full proposal.
+The first working demo.
 
 - [x] PDF upload and in-memory text extraction
 - [x] Civic-context summarization (what changed, who is affected, what you can do, where the money goes, deadlines)
@@ -17,21 +17,25 @@ The working demo for the Mozilla Foundation Democracy x AI Incubator full propos
 - [x] Google OAuth with usage tracking
 - [x] Privacy by design: documents processed in memory, never stored
 
-## Phase 2: Trust Loop (June 2026)
+## Phase 2: Trust Loop (June 2026) -- Complete
 
 Close the feedback loop. Turn the demo into a trusted civic service.
 
 - [x] **C7: Automatic document feed ingestion** -- Monitor government RSS/API feeds, auto-trigger pipeline (shipped PR #34, March 2026)
 - [x] **C8: Community verification UI** -- Structured feedback (factual errors, missing info, translation issues) (shipped PR #29, March 2026)
 - [x] **Scenario Showcase** -- 5 real government documents from across the US (shipped PR #38, April 2026)
-- [ ] **C14: PostGIS brief tagging** -- Geographic tagging for zoning and budget briefs
-- [ ] **User Dashboard** -- Signed-in user home: my uploads, my feedback, my jurisdictions
-- [ ] **Supabase Performance Advisor** -- Re-run after traffic accumulates
+- [x] **C14: PostGIS brief tagging** -- Geographic tagging and a location page (shipped PR #53, April 2026)
+- [x] **Multi-provider AI** -- Anthropic and Google models behind one interface (#54)
+- [x] **Civic Eval Agent** -- Reading level, tone, and composite quality scores on briefs (#55)
+- [x] **Security hardening** -- Prompt injection defense, persistent rate limiting, stricter CSP (#57, #58)
+- [x] **Feedback loop** -- Community flags trigger re-verification (#73)
+- [x] **Supabase Performance Advisor** -- Fixes applied (PR #74)
 
 ## Phase 3: Subscriptions (September 2026)
 
-Location-based alerts, sharing, and engagement features. Aligned to fall election cycle (November 2026).
+Location-based alerts, sharing, and engagement features. The September 2026 target has passed; a new date is not set yet.
 
+- [ ] **User Dashboard** -- Signed-in home: my uploads, my feedback, my jurisdictions (moved from Phase 2)
 - [ ] **C9: Location-based subscriptions** -- "Changes near me" via PostGIS
 - [ ] **C10: WhatsApp/SMS sharing** -- Formatted brief sharing for messaging platforms
 - [ ] **C11: Budget visualization + YoY comparison** -- Charts and personal impact calculators
@@ -61,8 +65,8 @@ Multi-jurisdiction, multi-language, community-sustained platform.
 | Milestone | Target | Description |
 |-----------|--------|-------------|
 | Demo v1 | April 2026 | Working demo with civic summarization pipeline (COMPLETE) |
-| v1.1 Trust Loop | June 2026 | PostGIS tagging, user dashboard, community trust |
-| v1.2 Subscriptions | September 2026 | Location alerts, sharing, notifications |
+| v1.1 Trust Loop | June 2026 | Feed ingestion, community verification, tagging, quality checks (COMPLETE) |
+| v1.2 Subscriptions | To be reset | Location alerts, sharing, notifications |
 | v2.0 Scale | March 2027 | International expansion, semantic search |
 
 ## How to contribute

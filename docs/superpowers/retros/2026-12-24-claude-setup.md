@@ -20,6 +20,7 @@ Merged December 24, 2026 as `383a2dc`.
 
 ## Open
 
-- The first PR assistant run on v1 failed because the repo had no credential for it. The workflow now expects a `CLAUDE_CODE_OAUTH_TOKEN` secret; it still needs a successful run.
-- `/brief/demo` in production shows "Demo brief (database not connected)", although the showcase reads live data.
+- The first PR assistant run on v1 failed because the repo had no credential for it. PR #76 switched it to a `CLAUDE_CODE_OAUTH_TOKEN` secret, and it then ran successfully.
+- Follow-ups merged the same day: the demo brief label (#77), a fork check for the PR assistant (#78), and hashed IP addresses for rate limiting (#79).
+- Old rate limit rows with raw addresses were deleted after an export, and a new row was confirmed hashed.
 - CI skips the browser tests because the Supabase secret is not set.
