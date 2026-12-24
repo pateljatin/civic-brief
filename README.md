@@ -209,14 +209,19 @@ Browse them all at [civic-brief.vercel.app/showcase](https://civic-brief.vercel.
 - [x] Source document verification links
 - [x] Google OAuth with usage tracking
 
-### Next: Trust Loop (June 2026)
+### Trust Loop (June 2026) -- Complete
 - [x] Automatic document feed ingestion (RSS, Legistar, OpenStates)
-- [x] Community verification UI
+- [x] Community verification UI and feedback-driven re-verification
+- [x] Geographic tagging and a location page
+- [x] Automated quality scores on briefs
+
+### Next: Subscriptions
+- [ ] User dashboard
+- [ ] Location-based subscriptions
 - [ ] WhatsApp/SMS sharing
+- [ ] Budget visualization and YoY comparison
 
 ### Later
-- [ ] Budget visualization and YoY comparison
-- [ ] Location-based subscriptions
 - [ ] International expansion
 
 See the [project board](https://github.com/pateljatin/civic-brief/projects) and [full roadmap](docs/ROADMAP.md) for detailed tracking.
