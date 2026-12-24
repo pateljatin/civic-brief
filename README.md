@@ -91,7 +91,7 @@ Every claim is sourced from the document. The model is explicitly instructed to 
 - Cookies are used only for sign-in and its session. No advertising or cross-site tracking.
 - From documents, we store only our generated briefs, the source URL, and processing details such as a content hash and confidence scores
 - All API responses include privacy headers
-- Site analytics are aggregate only (Vercel Analytics). If you sign in, your uploads and feedback are linked to your account. Rate limiting stores IP addresses.
+- Site analytics are aggregate only (Vercel Analytics). If you sign in, your uploads and feedback are linked to your account. Rate limiting stores a keyed hash of your IP address, not the address itself. The hash is pseudonymous, not anonymous.
 
 ## Tech Stack
 

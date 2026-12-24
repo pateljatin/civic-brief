@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { getServerClient } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
 
@@ -117,8 +118,21 @@ export async function checkRateLimit(
   };
 }
 
+const IP_KEY_CONTEXT = 'civic-brief:rate-limit-ip:v1';
+
+// The IPv4 space is small enough to enumerate, so an unkeyed hash could be
+// reversed. The HMAC key is derived from the service role key, which the
+// limiter already needs in order to reach the database.
+function hashIp(ip: string): string | null {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) return null;
+
+  const key = createHmac('sha256', secret).update(IP_KEY_CONTEXT).digest();
+  return createHmac('sha256', key).update(ip).digest('hex');
+}
+
 /**
- * Rate-limit by IP address.
+ * Rate-limit by IP address. Only a keyed hash of the address is stored.
  *
  * Returns a 429 NextResponse if the limit is exceeded, or null if the
  * request is allowed. Route files should await this and return early if
@@ -136,7 +150,11 @@ export async function rateLimitByIp(
     request.headers.get('x-real-ip') ||
     'unknown';
 
-  const result = await checkRateLimit(`ip:${ip}`, config);
+  const ipHash = hashIp(ip);
+  // No secret means no database either, so fail open like checkRateLimit does.
+  if (!ipHash) return null;
+
+  const result = await checkRateLimit(`ip:${ipHash}`, config);
 
   if (!result.allowed) {
     const retryAfter = Math.ceil((result.resetAt.getTime() - Date.now()) / 1000);

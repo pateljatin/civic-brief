@@ -2,7 +2,7 @@
 -- Replaces the in-memory Map in src/lib/security.ts that resets on Vercel cold starts
 -- and cannot share state across parallel isolates.
 --
--- Key format: 'ip:1.2.3.4' or 'user:uuid'
+-- Key format: 'ip:<HMAC-SHA256 of the IP, hex>' or 'user:uuid'
 -- Each row represents one sliding window for one key.
 
 CREATE TABLE IF NOT EXISTS rate_limits (
