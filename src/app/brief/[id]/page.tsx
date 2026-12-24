@@ -258,7 +258,7 @@ export default async function BriefPage({ params }: PageProps) {
             marginBottom: '24px',
           }}
         >
-          Demo brief (database not connected)
+          Demo brief (sample data)
         </div>
         <CivicBrief
           headline={MOCK_BRIEF.headline}
