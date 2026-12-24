@@ -33,7 +33,6 @@ Thumbs.db
 .claude/settings.local.json
 .claude/worktrees/
 .claude/shell-snapshots/
-CLAUDE.md
 
 # playwright MCP session logs
 .playwright-mcp/

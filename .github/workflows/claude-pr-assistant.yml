@@ -34,7 +34,7 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: printf '%s' "$COMMENT_BODY" > /tmp/user-request.txt
 
-      - uses: anthropics/claude-code-action@de8e0b9c42c6cb58e904c857f164aa072244c1ac  # @beta
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1.0.298
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -56,7 +56,7 @@ jobs:
                anything), and any issues worth flagging.
 
             Rules:
-            - CLAUDE.md is gitignored -- do not update it. Update docs/claude/ instead.
+            - Do not update CLAUDE.md. Update docs/claude/ instead.
             - Only update docs if the change is factually warranted by the PR diff.
             - Keep updates concise -- append to existing sections, do not rewrite.
             - Never add Co-Authored-By Claude lines to commits.
