@@ -202,7 +202,7 @@ civic-brief/
 
 **In-memory rate limiting over Redis.** For a demo with a daily limit of 10 documents, an in-memory Map with TTL cleanup is fine. It resets on deploy (Vercel cold starts), which is actually a feature during development. For production, this would need Vercel KV or Upstash Redis.
 
-**No user accounts.** Deliberate. No login, no cookies, no sessions, no PII collection. This is a privacy posture for a civic tool. Aggregate analytics only (Vercel Analytics). When someone uploads a document, they get their brief. No data about who uploaded what is ever collected or stored.
+**Accounts are optional.** Deliberate. Anyone can upload a document and get their brief without signing in. This is a privacy posture for a civic tool. Google sign-in is needed only for feedback and re-verification, and it uses session cookies. Site analytics are aggregate only (Vercel Analytics). Uploads made while signed in are linked to the user's ID, and rate limiting stores IP addresses.
 
 **Daily limit (10/day) over API key management.** Each document costs ~3 Claude API calls. At roughly $0.03-0.05 per call, that is ~$0.10-0.15 per document. An open demo with no limits would get expensive fast. The daily limit, counted from `sources` table rows created today, is simple and effective cost protection. The upload page shows remaining capacity.
 

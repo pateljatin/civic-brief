@@ -3,10 +3,10 @@
 ## Privacy Posture (enforced at infrastructure level)
 
 - NEVER store uploaded documents (processed in memory, discarded)
-- NEVER require an account to create or read briefs. Google sign-in is optional, and we keep only the personal data that sign-in, usage records, and feedback need
-- NEVER track individual users (only aggregate Vercel Analytics)
+- NEVER require an account to create or read briefs. Google sign-in is optional, and we keep only the personal data that sign-in, usage records, feedback, and rate limits need
+- NEVER track individual users for analytics or advertising (only aggregate Vercel Analytics). Current exceptions, for running the service: uploads by signed-in users carry their user ID in `sources` and `usage_events`, feedback carries it in `community_feedback`, and `rate_limits` stores IP addresses and user IDs
 - NEVER set tracking cookies. The only cookies are the one-time `oauth_state` and the Supabase session, both for sign-in
-- Store ONLY our generated civic briefs and source URLs
+- From documents, store ONLY our generated civic briefs, source URLs, and processing details (such as a content hash and confidence scores)
 
 ## Security Layers
 
