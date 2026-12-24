@@ -6,10 +6,9 @@ on:
 
 jobs:
   claude:
-    # Restrict to: PR comments only, same-repo (no forks), trusted actors, correct trigger
+    # Restrict to: PR comments only, trusted actors, correct trigger. Fork PRs are refused by the first step.
     if: |
       github.event.issue.pull_request != null &&
-      github.event.repository.full_name == github.repository &&
       startsWith(github.event.comment.body, '@.claude') &&
       (
         github.event.comment.author_association == 'OWNER' ||
@@ -22,6 +21,19 @@ jobs:
       pull-requests: write
       issues: write
     steps:
+      # issue_comment payloads do not describe the PR head, so ask the API. Anything but "false" stops the job.
+      - name: Refuse fork PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          is_fork=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json isCrossRepository --jq '.isCrossRepository')
+          if [ "$is_fork" != "false" ]; then
+            echo "::error::Refusing to run: PR is from a fork or its origin could not be confirmed."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           # Always checkout default branch -- never run code from an untrusted PR head
