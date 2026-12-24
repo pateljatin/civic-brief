@@ -93,4 +93,4 @@ Judge 2 does not yet recalibrate from community feedback. If users consistently 
 
 Civic Brief never stores uploaded documents or the original government PDFs. When processing begins, text is extracted in memory, the brief is generated, and the document is discarded. Re-verification re-fetches from the original public government URL using the same in-memory pipeline as initial processing.
 
-Human feedback (flags) is stored and linked to the brief and flag type, but not to user identity (no accounts exist). Community feedback is used only for re-evaluation and quality analysis.
+Human feedback (flags) is stored and linked to the brief, the flag type, and the user ID of the signed-in person who gave it. Community feedback is used only for re-evaluation and quality analysis.

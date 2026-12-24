@@ -15,7 +15,7 @@ Ship clean production code. Make architecture decisions. Flag blockers early. As
 - **Database:** Supabase (Postgres + PostGIS + pg_trgm)
 - **AI:** Vercel AI SDK v6 + `@ai-sdk/anthropic` + `@ai-sdk/google`, model `claude-sonnet-4-6`
 - **PDF:** unpdf (in-memory extraction, no disk writes)
-- **Testing:** Vitest (407 unit), Playwright + axe-core (94 E2E)
+- **Testing:** Vitest (unit), Playwright + axe-core (E2E)
 - **Hosting:** Vercel (auto-deploy from main). Live: civic-brief.vercel.app
 
 ---
@@ -35,10 +35,11 @@ All in `.env.local` (not committed). Never hardcode.
 
 ## Testing
 
-- Unit: `npm test` (407 tests, Vitest)
-- E2E: `npm run test:e2e` (94 tests, 2 viewports)
+- Unit: `npm test` (Vitest)
+- E2E: `npm run test:e2e` (2 viewports)
 - Baseline check: `npm run test:check` (diff against tests/baseline.json)
 - All: `npm run test:all`
+- Cloud project threads skip hooks, so run `npm run test:check` there before finishing.
 
 ---
 
@@ -47,7 +48,7 @@ All in `.env.local` (not committed). Never hardcode.
 - Vercel auto-deploys from main. Always deployable.
 - Feature branches for anything non-trivial.
 - Vercel Fluid Compute recommended (300s timeout) for document processing.
-- CLAUDE.md is gitignored. Useful project info goes in CONTRIBUTING.md.
+- Before a migration that changes or deletes data, export the Supabase database first.
 
 ---
 
@@ -63,8 +64,8 @@ All in `.env.local` (not committed). Never hardcode.
 - Cite sources for quantitative claims. Format: "claim ([Source, Year](URL))"
 
 **Development workflow:**
-- Use Superpowers plugin for any feature with 3+ files: brainstorming → spec → subagent-driven-development → TDD
-- Run `code-review:code-review` skill on every PR before merge
+- Brainstorm and write a spec only for new or unclear work. Otherwise just build it.
+- Use the built-in `/code-review` on every PR before merge, and `/ship` to finish a change
 - Run `security-review` when touching trust boundaries, auth, secrets, or crypto
 - Post-merge checklist: snapshot → close issues → retro → update MEMORY.md → browser verify
 
@@ -77,8 +78,35 @@ All in `.env.local` (not committed). Never hardcode.
 
 ## Reference Docs (load on demand)
 
-- @docs/claude/architecture.md — repo structure, components, Next.js 16 gotchas, current state, milestones
-- @docs/claude/db-patterns.md — schema, tables, functions, Supabase patterns
-- @docs/claude/security.md — privacy posture, security layers, known limitations
-- @docs/claude/spec-rules.md — spec writing checklist, data claims rules
-- @docs/claude/project-context.md — problem statement, founder, competitive landscape
+- `docs/claude/architecture.md` — repo structure, components, Next.js 16 gotchas, current state, milestones
+- `docs/claude/db-patterns.md` — schema, tables, functions, Supabase patterns
+- `docs/claude/security.md` — privacy posture, security layers, known limitations
+- `docs/claude/spec-rules.md` — spec writing checklist, data claims rules
+- `docs/claude/project-context.md` — problem statement, founder, competitive landscape
+- `docs/SECURITY.md`: threat model. Read before touching API routes, uploads, prompts, cron, auth, or anything that fetches a URL.
+- `docs/standards/PRODUCT_FUNDAMENTALS.md`: security, privacy, and accessibility checklists. Read when planning a feature and before opening its PR.
+- `docs/standards/DESIGN_PRINCIPLES.md`: colors, type, and motion. Read before changing any UI.
+
+---
+
+## Be proactive
+
+I won't remember commands or tips. Notice the moment and handle it, then say in plain words what you did.
+
+Do these without being asked:
+- After a change, check it for real with the project's `verify` skill, or its tests if it has none.
+- When a change makes a doc or CLAUDE.md wrong, fix it in the same branch.
+- When the goal is new or unclear, ask me the few questions that matter first.
+
+Offer these when the moment comes. One offer per reply, one line at the end, ready to go on my yes:
+- The same chore comes up a second time: a routine, with its prompt, schedule, and repo already written.
+- You lacked context a tool would have given you: the connector to add.
+- I'm asking about one piece of a bigger job: the bigger version.
+- Something is slow: one target number to reach and keep.
+- The code or change is hard to picture: a visual explainer.
+- I keep approving the same safe command: a rule that allows it.
+- I correct you twice on the same thing: a line for CLAUDE.md.
+- The work is long or has several parts: a Project or cloud session.
+- The change is finished: tell me to type `/ship`.
+
+If I say no, don't offer it again in this project. Never merge, deploy, delete data, spend money, or start a routine without my yes.

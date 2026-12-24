@@ -283,7 +283,7 @@ export default function UploadPage() {
             marginBottom: '24px',
           }}
         >
-          Sign in to track your briefs and get higher limits.
+          Sign in to give feedback on briefs.
         </div>
       )}
 

@@ -87,10 +87,11 @@ Every claim is sourced from the document. The model is explicitly instructed to 
 ### Privacy by design
 
 - Documents are processed in memory and immediately discarded
-- No user accounts. No login. No cookies. No tracking.
-- We store only our generated briefs and the source URL
+- No account needed to create or read briefs. Google sign-in is optional, and is needed only for feedback and re-verifying briefs.
+- Cookies are used only for sign-in and its session. No advertising or cross-site tracking.
+- From documents, we store only our generated briefs, the source URL, and processing details such as a content hash and confidence scores
 - All API responses include privacy headers
-- Aggregate analytics only (Vercel Analytics)
+- Site analytics are aggregate only (Vercel Analytics). If you sign in, your uploads and feedback are linked to your account. Rate limiting stores IP addresses.
 
 ## Tech Stack
 

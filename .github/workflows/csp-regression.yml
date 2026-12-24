@@ -5,7 +5,8 @@ on:
 
 jobs:
   csp-check:
-    runs-on: ubuntu-latest
+    # Playwright 1.59 has no Chromium build for Ubuntu 26.04, which ubuntu-latest now uses.
+    runs-on: ubuntu-24.04
 
     # Run only when a Vercel Preview deployment succeeds.
     # The environment_url host check defensively skips production aliases
