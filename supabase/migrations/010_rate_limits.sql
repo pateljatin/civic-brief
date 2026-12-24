@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 -- Index for periodic cleanup of expired windows
 CREATE INDEX idx_rate_limits_window ON rate_limits (window_start);
 
--- Cleanup function: called opportunistically by the application
+-- Cleanup function for expired windows. Nothing in this repo calls or schedules it,
+-- so expired rows stay until it is run.
 CREATE OR REPLACE FUNCTION cleanup_rate_limits()
 RETURNS void AS $$
 BEGIN

@@ -29,7 +29,7 @@ The `UploadForm` component (`src/components/UploadForm.tsx`) constructs a `FormD
 **Step 2: Validation (server side, `src/app/api/summarize/route.ts`)**
 
 The API route validates everything before any processing happens:
-- Rate limiting: 10 requests per minute per IP (in-memory store, `src/lib/security.ts`)
+- Rate limiting: 10 requests per minute per IP (Supabase-backed, `src/lib/rate-limit.ts`)
 - Daily limit: 10 documents per day globally (counted from `sources` table rows created today). This is cost protection for the demo.
 - URL validation: Must be http/https. Rejects `javascript:`, `data:`, and `file:` URIs.
 - File validation: Must be a PDF, max 10MB.
@@ -138,7 +138,8 @@ civic-brief/
       pdf-extract.ts         -- In-memory PDF extraction with unpdf. Magic byte
                                checking. Scanned document detection. SHA-256 hashing.
 
-      security.ts            -- Rate limiting (in-memory Map with TTL cleanup),
+      rate-limit.ts          -- Rate limiting backed by Supabase, used by the API routes.
+      security.ts            -- Older in-memory rate limiter (no longer used by routes),
                                URL validation, file validation, text sanitization,
                                UUID and language code validation.
 
@@ -212,7 +213,7 @@ The demo showed AI verification scores but had no way for humans to provide feed
 
 **Claude Sonnet 4 over Opus or Haiku.** Opus would be more accurate but 5x the cost and slower. Haiku would be cheaper but less reliable on structured JSON output from dense legal text. Sonnet 4 is the sweet spot. The 92% confidence score on a real FCC ruling validates this choice.
 
-**In-memory rate limiting over Redis.** For a demo with a daily limit of 10 documents, an in-memory Map with TTL cleanup is fine. It resets on deploy (Vercel cold starts), which is actually a feature during development. For production, this would need Vercel KV or Upstash Redis.
+**Supabase rate limiting over Redis.** The demo started with an in-memory Map in `src/lib/security.ts`. It reset on every Vercel cold start and could not share counts across instances, so the API routes moved to a `rate_limits` table (`src/lib/rate-limit.ts`, migration 010). That avoids adding Redis. The tradeoffs: the read-then-write is not atomic, so concurrent requests can slip past the limit, and the limiter fails open if Supabase is unavailable.
 
 **Accounts are optional.** Deliberate. Anyone can upload a document and get their brief without signing in. This is a privacy posture for a civic tool. Google sign-in is needed only for feedback and re-verification, and it uses session cookies. Site analytics are aggregate only (Vercel Analytics). Uploads made while signed in are linked to the user's ID, and rate limiting stores a keyed hash of each IP address, not the address itself. The hash is pseudonymous, not anonymous.
 
@@ -320,7 +321,7 @@ axe-core runs on every page and fails the test if there are serious or critical 
 
 **PDF magic bytes check is essential.** Without it, any HTML page (login redirects, cookie walls) that has a `.pdf` URL will crash unpdf with an unhelpful error. The `%PDF-` check catches this before extraction.
 
-**The rate limiter resets on deploy.** In-memory Map state is lost when Vercel cold-starts a new instance. For the demo, this is fine. For production, use Redis.
+**The first rate limiter reset on deploy.** In-memory Map state was lost whenever Vercel cold-started a new instance. Counts now live in Supabase (`src/lib/rate-limit.ts`), so they survive deploys.
 
 **Three Claude calls = ~15-20 seconds.** The pipeline is not instant. The upload page uses timed CSS animations to simulate progress (extracting at 0s, summarizing at 2s, verifying at 8s, translating at 14s). These timings are approximate and do not actually track the server-side progress. If processing takes longer than expected, the progress bar might complete before the response arrives. This is cosmetic, not functional.
 
