@@ -6,7 +6,7 @@ What Civic Brief protects, from whom, and where the defenses live. Implementatio
 
 | Asset | Promise |
 |---|---|
-| User privacy | Reading needs no account. Google sign-in is optional, and the only personal data we keep is what sign-in, usage limits, and feedback need. No advertising or cross-site tracking |
+| User privacy | Reading needs no account. Google sign-in is optional, and the only personal data we keep is what sign-in, usage records, and feedback need. No advertising or cross-site tracking |
 | Signed-in sessions | One user can never read or change another user's data |
 | Document confidentiality | Uploaded PDFs are processed in memory and discarded, never stored |
 | API integrity | Rate limits, SSRF protection, and prompt injection defenses hold under hostile input |
