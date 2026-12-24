@@ -167,7 +167,7 @@ We take security seriously because civic misinformation is a democratic harm.
 - **Error sanitization**: API errors never leak internal details
 - **Prompt injection defense**: XML delimiters and content sanitization on all AI prompts
 - **HMAC authentication** on internal worker endpoints
-- **Privacy by design**: We never store uploaded documents, collect PII, or set tracking cookies
+- **Privacy by design**: We never store uploaded documents. Reading needs no account, and the only personal data we keep is what sign-in, usage records, feedback, and rate limits need. No advertising or cross-site tracking
 
 ### Automated CSP Regression Check
 

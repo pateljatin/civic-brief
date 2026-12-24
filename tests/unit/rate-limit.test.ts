@@ -1,4 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createHmac } from 'node:crypto';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+const TEST_SERVICE_KEY = 'test-service-role-key';
+
+function expectedIpKey(ip: string, secret = TEST_SERVICE_KEY): string {
+  const derived = createHmac('sha256', secret).update('civic-brief:rate-limit-ip:v1').digest();
+  return `ip:${createHmac('sha256', derived).update(ip).digest('hex')}`;
+}
 
 // Mock Supabase before importing the module under test.
 vi.mock('@/lib/supabase', () => ({
@@ -9,6 +17,11 @@ describe('rate-limit', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', TEST_SERVICE_KEY);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   // ── checkRateLimit ──────────────────────────────────────────────────────────
@@ -243,10 +256,72 @@ describe('rate-limit', () => {
       };
       await rateLimitByIp(mockRequest);
 
-      // The upsert key should contain the real-ip value
+      // The upsert key should be derived from the real-ip value
       expect(mockUpsert).toHaveBeenCalledWith(
-        expect.objectContaining({ key: 'ip:9.10.11.12' })
+        expect.objectContaining({ key: expectedIpKey('9.10.11.12') })
       );
+    });
+
+    async function storedKeyFor(headers: Record<string, string>): Promise<string> {
+      const { getServerClient } = await import('@/lib/supabase');
+      const mockEq = vi.fn().mockReturnValue({
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+      });
+      const mockUpsert = vi.fn().mockResolvedValue({ error: null });
+      (getServerClient as ReturnType<typeof vi.fn>).mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({ eq: mockEq }),
+          upsert: mockUpsert,
+        }),
+      });
+
+      const { rateLimitByIp } = await import('@/lib/rate-limit');
+      await rateLimitByIp({ headers: { get: (name: string) => headers[name] ?? null } });
+
+      const key = mockUpsert.mock.calls[0][0].key as string;
+      expect(mockEq).toHaveBeenCalledWith('key', key);
+      return key;
+    }
+
+    it('stores a keyed hash of the IP, never the raw address', async () => {
+      const key = await storedKeyFor({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' });
+
+      expect(key).toBe(expectedIpKey('203.0.113.7'));
+      expect(key).toMatch(/^ip:[0-9a-f]{64}$/);
+      expect(key).not.toContain('203.0.113.7');
+    });
+
+    it('never stores a raw IPv6 address', async () => {
+      const key = await storedKeyFor({ 'x-real-ip': '2001:db8::1' });
+
+      expect(key).toBe(expectedIpKey('2001:db8::1'));
+      expect(key).not.toContain('2001:db8');
+    });
+
+    it('gives different keys for different IPs', async () => {
+      const first = await storedKeyFor({ 'x-real-ip': '198.51.100.1' });
+      const second = await storedKeyFor({ 'x-real-ip': '198.51.100.2' });
+
+      expect(first).not.toBe(second);
+    });
+
+    it('gives a different key when the server secret differs', async () => {
+      vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'another-secret');
+      const key = await storedKeyFor({ 'x-real-ip': '198.51.100.1' });
+
+      expect(key).toBe(expectedIpKey('198.51.100.1', 'another-secret'));
+      expect(key).not.toBe(expectedIpKey('198.51.100.1'));
+    });
+
+    it('fails open without touching the database when the secret is missing', async () => {
+      vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
+      const { getServerClient } = await import('@/lib/supabase');
+
+      const { rateLimitByIp } = await import('@/lib/rate-limit');
+      const result = await rateLimitByIp({ headers: { get: () => '198.51.100.1' } });
+
+      expect(result).toBeNull();
+      expect(getServerClient).not.toHaveBeenCalled();
     });
   });
 

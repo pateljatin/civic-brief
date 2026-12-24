@@ -12,7 +12,7 @@ What Civic Brief protects, from whom, and where the defenses live. Implementatio
 | API integrity | Rate limits, SSRF protection, and prompt injection defenses hold under hostile input |
 | Infrastructure | Cron endpoints, the Supabase service role, and API keys stay out of reach of clients |
 
-From documents, we store only the briefs we generate, their source URLs, and processing details such as a content hash and confidence scores. Rate limiting stores IP addresses.
+From documents, we store only the briefs we generate, their source URLs, and processing details such as a content hash and confidence scores. Rate limiting stores an HMAC-SHA256 of each IP address, keyed with a secret derived from the Supabase service role key, not the address itself. The hash is pseudonymous, not anonymous: anyone holding that key can test which address produced it.
 
 ## Trust boundaries
 
