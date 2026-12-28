@@ -10,11 +10,11 @@
 
 ## Security Layers
 
-- **next.config.js**: CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Permissions-Policy, Referrer-Policy
-- **src/proxy.ts**: Privacy headers on every response, no-cache on API routes; CSP lives here (per-request) not in next.config.js headers
+- **next.config.js**: CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Permissions-Policy, Referrer-Policy (not CSP)
+- **src/proxy.ts**: Privacy headers on every response, no-cache on API routes; CSP is set here per request
 - **src/lib/security.ts**: URL validation (rejects javascript:/data:/file:), file validation (PDF only, 10MB max), text sanitization, UUID validation
 - **src/lib/rate-limit.ts**: Persistent rate limiting via Supabase (migration 010), fail-open; IP keys are HMAC-SHA256 hashes, never raw addresses
-- **src/lib/prompt-sanitize.ts**: Injection pattern stripping; all prompts wrapped in XML delimiters
+- **src/lib/prompt-sanitize.ts**: Injection pattern stripping for source documents and community flags; civic prompts wrap content in XML delimiters
 - **src/lib/ssrf.ts**: SSRF protection with `timingSafeCompare` for cron auth
 - **API routes**: Input validation, content-type checking, error message sanitization (no stack traces to client)
 

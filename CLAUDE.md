@@ -13,7 +13,7 @@ Ship clean production code. Make architecture decisions. Flag blockers early. As
 - **Framework:** Next.js 16.2.4 (App Router, Turbopack), React 19.2.5
 - **Language:** TypeScript strict mode
 - **Database:** Supabase (Postgres + PostGIS + pg_trgm)
-- **AI:** Vercel AI SDK v6 + `@ai-sdk/anthropic` + `@ai-sdk/google`, model `claude-sonnet-4-6`
+- **AI:** civic pipeline calls `@anthropic-ai/sdk` with `claude-sonnet-4-6` (`src/lib/anthropic.ts`); eval tone scoring uses the Vercel AI SDK with `@ai-sdk/google`
 - **PDF:** unpdf (in-memory extraction, no disk writes)
 - **Testing:** Vitest (unit), Playwright + axe-core (E2E)
 - **Hosting:** Vercel (auto-deploy from main). Live: civic-brief.vercel.app
@@ -29,7 +29,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ```
-All in `.env.local` (not committed). Never hardcode.
+All in `.env.local` (not committed). Never hardcode. Sign-in, feed ingestion, and email need more; see `.env.example` and `process.env` in `src/`.
 
 ---
 
