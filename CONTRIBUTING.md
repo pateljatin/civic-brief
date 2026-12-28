@@ -6,7 +6,7 @@ Thanks for your interest in helping make civic information accessible. This guid
 
 ### Prerequisites
 
-- Node.js 24+
+- Node.js 22 or later (CI runs 22)
 - npm
 - A [Supabase](https://supabase.com) project (free tier works)
 - An [Anthropic API key](https://console.anthropic.com) (for testing summarization)
@@ -35,6 +35,8 @@ npm install
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project settings | Yes (database) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase project settings | Yes (API routes) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | [aistudio.google.com](https://aistudio.google.com) | No (eval only) |
+
+Google sign-in also needs `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. Feed ingestion and email variables are listed in `.env.example`.
 
 The app works without Supabase configured. Upload and summarization still function; results just won't be persisted.
 
@@ -74,7 +76,7 @@ git push origin feature/your-feature-name
 
 ### What Happens When You Open a PR
 
-- **CI runs automatically**: TypeScript check, unit tests, build, E2E tests. All must pass.
+- **CI runs automatically**: TypeScript check, unit tests, build, and E2E tests. All that run must pass. E2E tests are skipped when Supabase secrets are unavailable, as on fork PRs.
 - **Vercel deploys a preview**: PRs from repo branches get a unique preview URL with full functionality. The Vercel bot comments the link on your PR.
 - **Review required**: At least one maintainer approval before merge.
 
@@ -108,6 +110,7 @@ src/
       translate/          # Translate brief to new language
       verify/             # Re-run factuality verification (auth required)
       feedback/           # Community feedback submission (auth required)
+      limit/              # Remaining daily document quota
       location/           # Jurisdiction search with fuzzy matching
       cron/               # Scheduled jobs (ingest, digest, keepalive)
       internal/           # Worker endpoints (HMAC auth)
@@ -118,7 +121,7 @@ src/
     security.ts           # Input validation, error sanitization
     rate-limit.ts         # Persistent rate limiting (Supabase-backed)
     ssrf.ts               # SSRF protection, timing-safe comparison
-    pipeline.ts           # Shared processCivicDocument() for manual + feed
+    pipeline.ts           # processCivicDocument() for feed ingestion
     prompt-sanitize.ts    # Injection pattern stripping for AI prompts
     prompts/              # Civic-context AI prompts (summarize, verify, translate)
     feeds/                # Feed ingestion (RSS, Legistar, OpenStates)
@@ -129,7 +132,7 @@ tests/
   integration/            # Integration tests (mocked DB)
   e2e/                    # Playwright E2E + accessibility
 supabase/
-  migrations/             # Database schema (001-010)
+  migrations/             # Database schema, applied in filename order
   seed/                   # Demo data (jurisdictions, topics, languages)
 scripts/
   snapshot.sh             # Backup script
@@ -154,18 +157,18 @@ npx supabase link --project-ref <your-project-ref>
 npx supabase db query --linked -f supabase/migrations/010_rate_limits.sql
 ```
 
-Migrations are in `supabase/migrations/` and numbered sequentially (001-010).
+Migrations are in `supabase/migrations/` and numbered in the order they apply.
 
 ## Security
 
 We take security seriously because civic misinformation is a democratic harm.
 
-- **CSP, HSTS, X-Frame-Options** and other security headers via `next.config.js`
+- **CSP** set per request in `src/proxy.ts`; HSTS, X-Frame-Options, and other security headers in `next.config.js`
 - **Rate limiting** with Supabase-backed persistence across serverless isolates
-- **SSRF protection** with DNS resolution checks before any outbound fetch
+- **SSRF protection** with DNS resolution checks on feed and document URLs before fetching them
 - **Input validation** on all API routes (UUID, URL, file type, text sanitization)
 - **Error sanitization**: API errors never leak internal details
-- **Prompt injection defense**: XML delimiters and content sanitization on all AI prompts
+- **Prompt injection defense**: XML delimiters on the civic prompts, plus content sanitization of source documents and community flags
 - **HMAC authentication** on internal worker endpoints
 - **Privacy by design**: We never store uploaded documents. Reading needs no account, and the only personal data we keep is what sign-in, usage records, feedback, and rate limits need. No advertising or cross-site tracking
 

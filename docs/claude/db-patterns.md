@@ -2,7 +2,7 @@
 
 ## Schema Overview
 
-Global jurisdiction model. Migrations 001-011 applied.
+Global jurisdiction model. Schema lives in `supabase/migrations/`.
 
 **Core tables:**
 - **jurisdictions** -- THE CORE TABLE. Self-referencing tree with PostGIS spatial columns, FIPS/OCD-ID/ISO 3166-2, temporal validity
@@ -15,10 +15,10 @@ Global jurisdiction model. Migrations 001-011 applied.
 - **rate_limits** -- Persistent rate limiting (migration 010)
 
 **Key functions:**
-- `search_briefs(query, language, jurisdiction, doc_type, topic)` -- full-text search with relevance ranking
+- `search_briefs(query, lang_bcp47, jurisdiction_id_param, doc_type_slug, topic_slug, result_limit)` -- full-text search with relevance ranking
 - `jurisdictions_at_point(lng, lat)` -- PostGIS: which jurisdictions govern this location?
 - `jurisdiction_ancestors(id)` -- walk up the tree (city -> county -> state -> federal)
-- `briefs_for_location(jurisdiction_id, language)` -- all briefs from jurisdiction and ancestors
+- `briefs_for_location(p_jurisdiction_id, p_language, p_limit)` -- briefs tagged to a jurisdiction in `brief_jurisdictions` (migration 009). Feed ingestion tags each brief to its jurisdiction and every ancestor
 
 ## Supabase Patterns (include in every spec touching DB)
 
